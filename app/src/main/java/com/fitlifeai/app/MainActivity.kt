@@ -36,6 +36,8 @@ data class ActivitySummary(
     val message: String = "Connect Health Connect to read today's records."
 )
 
+private const val MEALS_KEY = "meals"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
