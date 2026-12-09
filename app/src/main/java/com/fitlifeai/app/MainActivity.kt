@@ -79,6 +79,10 @@ private fun FitLifeScreen(onOpenHealthConnect: () -> Unit) {
     var status by remember { mutableStateOf("Not connected yet") }
     var mealName by remember { mutableStateOf("") }
     var mealCalories by remember { mutableStateOf("") }
+    var mealProtein by remember { mutableStateOf("") }
+    var mealCarbs by remember { mutableStateOf("") }
+    var mealFat by remember { mutableStateOf("") }
+    var mealFibre by remember { mutableStateOf("") }
     var meals by remember {
         mutableStateOf(
             context.getSharedPreferences(PREFS, 0).getString(dailyMealsKey, "")
@@ -107,7 +111,11 @@ private fun FitLifeScreen(onOpenHealthConnect: () -> Unit) {
             .apply()
     }
 
-    val intake = meals.sumOf { it.substringAfter("|").toIntOrNull() ?: 0 }
+    val intake = meals.sumOf { it.split("|").getOrNull(1)?.toIntOrNull() ?: 0 }
+    val proteinTotal = meals.sumOf { it.split("|").getOrNull(2)?.toIntOrNull() ?: 0 }
+    val carbsTotal = meals.sumOf { it.split("|").getOrNull(3)?.toIntOrNull() ?: 0 }
+    val fatTotal = meals.sumOf { it.split("|").getOrNull(4)?.toIntOrNull() ?: 0 }
+    val fibreTotal = meals.sumOf { it.split("|").getOrNull(5)?.toIntOrNull() ?: 0 }
 
     Scaffold(
         topBar = {
@@ -178,13 +186,21 @@ private fun FitLifeScreen(onOpenHealthConnect: () -> Unit) {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Button(
+                        OutlinedTextField(value = mealProtein, onValueChange = { mealProtein = it.filter(Char::isDigit) }, label = { Text("Protein (g)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = mealCarbs, onValueChange = { mealCarbs = it.filter(Char::isDigit) }, label = { Text("Carbohydrates (g)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = mealFat, onValueChange = { mealFat = it.filter(Char::isDigit) }, label = { Text("Fat (g)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = mealFibre, onValueChange = { mealFibre = it.filter(Char::isDigit) }, label = { Text("Fibre (g)") }, modifier = Modifier.fillMaxWidth())
+        Button(
                             onClick = {
                                 val kcal = mealCalories.toIntOrNull()
                                 if (mealName.isNotBlank() && kcal != null && kcal > 0) {
-                                    saveMeals(meals + "${mealName.trim()}|$kcal")
+                                    saveMeals(meals + "${mealName.trim()}|$kcal|${mealProtein.toIntOrNull() ?: 0}|${mealCarbs.toIntOrNull() ?: 0}|${mealFat.toIntOrNull() ?: 0}|${mealFibre.toIntOrNull() ?: 0}")
                                     mealName = ""
                                     mealCalories = ""
+                    mealProtein = ""
+                    mealCarbs = ""
+                    mealFat = ""
+                    mealFibre = ""
                                 }
                             },
                             modifier = Modifier.fillMaxWidth()
@@ -213,6 +229,10 @@ private fun FitLifeScreen(onOpenHealthConnect: () -> Unit) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Daily report", style = MaterialTheme.typography.titleLarge)
                         Text("Food intake: $intake kcal")
+            Text("Protein: $proteinTotal / 110 g")
+            Text("Carbohydrates: $carbsTotal g")
+            Text("Fat: $fatTotal g")
+            Text("Fibre: $fibreTotal g")
                         Text("Total energy expenditure: ${activity.totalBurnKcal.toInt()} kcal")
                         Text("Estimated balance: ${
                             if (activity.totalBurnKcal > 0) {
